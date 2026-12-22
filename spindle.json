@@ -1,0 +1,13 @@
+{
+  "name": "WAVE Chat",
+  "author": "WAVE",
+  "identifier": "wave_chat",
+  "version": "0.2.1",
+  "description": "작품 선반과 밝은 채팅 화면",
+  "permissions": [
+    "characters",
+    "chats"
+  ],
+  "entry_backend": "dist/backend.js",
+  "entry_frontend": "dist/frontend.js"
+}

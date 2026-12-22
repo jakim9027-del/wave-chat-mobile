@@ -1,0 +1,31 @@
+async function pages(api,userId,collect){
+ let offset=0
+ for(;;){
+  const {data,total}=await api.list({limit:50,offset,userId})
+  if(!data.length) break
+  data.forEach(collect)
+  offset+=data.length
+  if(offset>=total) break
+ }
+}
+const str=v=>typeof v==="string"?v.trim():""
+spindle.onFrontendMessage(async (p,userId,frontendSessionId)=>{
+ if(!userId || p?.type!=="wave-list")return
+ const reply=data=>spindle.sendToFrontend({type:"wave-result",request:p.request,...data},userId,{frontendSessionId})
+ try{
+  const activity=new Map(), cards=[],chats=[]
+  await pages(spindle.chats,userId,c=>{
+   if(c.metadata?.hidden_from_recent)return
+   chats.push({id:c.id,name:str(c.name),card:c.character_id,time:+c.updated_at||0})
+   if(c.character_id)activity.set(c.character_id,Math.max(activity.get(c.character_id)||0,+c.updated_at||Date.parse(c.updated_at)||0))
+  })
+  await pages(spindle.characters,userId,c=>{
+   const e=c.extensions||{}
+   cards.push({id:c.id,name:str(c.name)||"제목 없음",creator:str(c.creator),
+    about:(str(e.wave?.workDescription)||str(e.work_description)).slice(0,5000),
+    tags:(c.tags||[]).map(str).filter(Boolean),image:!!c.image_id,
+    added:+c.created_at||Date.parse(c.created_at)||0,played:activity.get(c.id)||0})
+  })
+  reply({cards,chats:chats.sort((a,b)=>b.time-a.time)})
+ }catch{reply({error:true})}
+})
