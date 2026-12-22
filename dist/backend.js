@@ -31,7 +31,7 @@ spindle.onFrontendMessage(async (p,userId,frontendSessionId)=>{
   await pages(spindle.characters,userId,c=>{
    const e=c.extensions||{}
    cards.push({id:c.id,name:str(c.name)||"제목 없음",creator:str(c.creator),
-    about:(str(e.wave?.workDescription)||str(e.work_description)).slice(0,5000),
+    about:(str(e.wave?.workDescription)||str(e.work_description)||str(c.creator_notes)).slice(0,5000),
     tags:(c.tags||[]).map(str).filter(Boolean),image:!!c.image_id,
     added:+c.created_at||Date.parse(c.created_at)||0,played:activity.get(c.id)||0})
   })
