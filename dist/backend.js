@@ -3,10 +3,11 @@ function sidebar(p,userId,frontendSessionId){
  const task=(queues.get(userId)||Promise.resolve()).then(async()=>{
   const store=spindle.userStorage
   const data=await store.exists(file,userId)?await store.getJson(file,{userId}):{rev:0,folders:{},moves:{},pins:{}}
+  data.tiers??={}
   let dirty=false
-  for(const group of ["folders","moves","pins"]){
+  for(const group of ["folders","moves","pins","tiers"]){
    for(const [id,v] of Object.entries(p.patch?.[group]||{})){
-    if(!/^[\w-]{1,128}$/.test(id)||id in Object.prototype)continue
+    if(id in Object.prototype||!(group==="tiers"?/^model:.{1,512}$/:/^[\w-]{1,128}$/).test(id))continue
     const map=data[group]
     if(p.importing&&Object.hasOwn(map,id))continue
     if(group==="folders"){
