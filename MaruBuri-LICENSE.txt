@@ -1,5 +1,5 @@
 MaruBuri Regular © NAVER Corp. © NAVER Cultural Foundation Corp.
-@kfonts/maruburi 0.1.0
+@kfonts/maruburi-otf 0.1.0
 SIL OPEN FONT LICENSE
 
 Version 1.1 - 26 February 2007
