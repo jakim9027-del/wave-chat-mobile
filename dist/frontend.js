@@ -7,7 +7,7 @@ export function setup(ctx){
  let catalog=[],seq=0,hold,cacheKey="",stamp=0
  const pending=new Map(),dates=new Map()
  let prefs={folders:[],moves:{},pins:{},hidden:[]}
- let previous={},rev=-1,queue=[],retry,client=crypto.randomUUID?.()||Date.now()+"-"+Math.random()
+ let previous={},rev=-1,queue=[],retry,client=ctx.uuid.v4()
  function snapshot(){
   return {folders:Object.fromEntries(prefs.folders.map(f=>[f.id,{...f}])),pins:{...prefs.pins},moves:{...prefs.moves}}
  }
