@@ -5,8 +5,9 @@ function sidebar(p,userId,frontendSessionId){
   const data=await store.exists(file,userId)?await store.getJson(file,{userId}):{rev:0,folders:{},moves:{},pins:{}}
   data.tiers??={}
   data.ranks??={}
+  data.folderRanks??={}
   let dirty=false
-  for(const group of ["folders","moves","pins","tiers","ranks"]){
+  for(const group of ["folders","moves","pins","tiers","ranks","folderRanks"]){
    for(const [id,v] of Object.entries(p.patch?.[group]||{})){
     if(id in Object.prototype||!(group==="tiers"?/^model:.{1,512}$/:/^[\w-]{1,128}$/).test(id))continue
     const map=data[group]
@@ -19,7 +20,7 @@ function sidebar(p,userId,frontendSessionId){
     }else if(group==="moves"){
      if(v!==null&&!(typeof v==="string"&&Object.hasOwn(data.folders,v)&&data.folders[v]))continue
      map[id]=v
-    }else if(group==="ranks"){
+    }else if(group==="ranks"||group==="folderRanks"){
      if(v===null)delete map[id]
      else if(Number.isSafeInteger(v)&&v>=0)map[id]=v
      else continue
