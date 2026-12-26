@@ -66,7 +66,7 @@ spindle.onFrontendMessage(async (p,userId,frontendSessionId)=>{
    const e=c.extensions||{}
    cards.push({id:c.id,name:str(c.name)||"제목 없음",creator:str(c.creator),
     about:(str(e.wave?.workDescription)||str(e.work_description)||str(c.creator_notes)).slice(0,5000),
-    tags:(c.tags||[]).map(str).filter(Boolean),image:!!c.image_id,
+    tags:(c.tags||[]).map(str).filter(Boolean),image:!!c.image_id,portraitId:str(c.image_id),
     added:+c.created_at||Date.parse(c.created_at)||0,played:activity.get(c.id)||0})
   })
   reply({owner:userId,cards,chats:chats.sort((a,b)=>b.time-a.time)})
