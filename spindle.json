@@ -2,7 +2,7 @@
   "name": "WAVE Chat",
   "author": "WAVE",
   "identifier": "wave_chat",
-  "version": "0.3.26",
+  "version": "0.3.27",
   "description": "작품 선반과 모바일 채팅 화면",
   "permissions": [
     "characters",
