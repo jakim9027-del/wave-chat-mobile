@@ -2,12 +2,13 @@
   "name": "WAVE Chat",
   "author": "WAVE",
   "identifier": "wave_chat",
-  "version": "0.3.34",
+  "version": "0.3.35",
   "description": "작품 선반과 모바일 채팅 화면",
   "permissions": [
     "characters",
     "chats"
   ],
   "entry_backend": "dist/backend.js",
-  "entry_frontend": "dist/frontend.js"
+  "entry_frontend": "dist/frontend.js",
+  "github": "https://github.com/jakim9027-del/wave-chat-mobile"
 }

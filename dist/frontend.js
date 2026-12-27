@@ -1111,6 +1111,7 @@ async function detectTier(id,chat,model){
  const modes=new Set(matches.map(p=>tierName(p.metadata?.serviceTier??p.metadata?.service_tier)??tierName(p.name)))
  if(modes.size===1&&!modes.has(undefined))return {mode:[...modes][0],source:"연결 설정 기준 추정",estimate:true}
 }
+const wonText=text=>text.replace(/₩([\d,]+(?:\.\d+)?)/g,"$1원")
 function receipt(){
  const r=document.getElementById("mari-token-receipt")
  if(!r||r.hidden)return
@@ -1131,6 +1132,9 @@ function receipt(){
   svg.setAttribute("width","16");svg.setAttribute("height","16");gear.replaceChildren(svg)
  }
  if(body.querySelector(".wa-receipt-extra"))return
+ for(const note of body.querySelectorAll(".tr-muted")){
+  for(const node of note.childNodes)if(node.nodeType===3&&node.data.includes("₩"))node.data=wonText(node.data)
+ }
  if(body.firstElementChild!==body._waFirst){
   body.scrollTop=0;body._waFirst=body.firstElementChild
  }
@@ -1186,11 +1190,11 @@ function receipt(){
   mode=valid?next:""
   flex.setAttribute("aria-pressed",String(!!mode))
   flex.textContent=mode?"Flex":"Standard"
-  const fmt=v=>currency==="₩"?"₩"+v.toLocaleString("ko-KR",{maximumFractionDigits:v<1?4:v<100?2:0}):currency+" "+Number(v.toFixed(7))
+  const fmt=v=>currency==="₩"?v.toLocaleString("ko-KR",{maximumFractionDigits:v<1?4:v<100?2:0})+"원":currency+" "+Number(v.toFixed(7))
   const out=line.lastElementChild
   out.replaceChildren()
   if(mode)out.append(el("s","",fmt(amount)))
-  out.append(el("b","",mode?fmt(amount/2):raw))
+  out.append(el("b","",mode?fmt(amount/2):wonText(raw)))
  }
  summary.append(note)
  const saved=key&&(()=>{try{return localStorage.getItem(key)}catch{}})()
