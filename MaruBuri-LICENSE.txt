@@ -1,4 +1,4 @@
-MaruBuri Regular © NAVER Corp. © NAVER Cultural Foundation Corp.
+MaruBuri Light © NAVER Corp. © NAVER Cultural Foundation Corp.
 @kfonts/maruburi-otf 0.1.0
 SIL OPEN FONT LICENSE
 
