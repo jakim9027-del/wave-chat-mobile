@@ -59,6 +59,7 @@ export function setup(ctx){
    prefs.folders=Object.values(data.folders).filter(Boolean)
    prefs.moves=Object.fromEntries(Object.entries(data.moves).filter(([,id])=>id&&data.folders[id]))
    prefs.pins=data.pins;prefs.tiers=data.tiers;prefs.ranks=data.ranks;prefs.folderRanks=data.folderRanks
+   document.querySelector("#mari-token-receipt .wa-summary")?.waveSyncTier?.()
    const old=JSON.stringify(previous)
    previous=snapshot()
    cache()
@@ -1179,17 +1180,23 @@ function receipt(){
  const date=card?.querySelector(".wa-time")?.textContent.split(" · ").pop()
  const key=id&&cacheKey?JSON.stringify([cacheKey,"flex",chatKey,id,model,...rows.map(n=>n.textContent)]):null
  const group="model:"+title.textContent.trim().toLowerCase()
- let mode="",clicked=false,recorded=false
+ const fixed="model:fixed:"+title.textContent.trim().toLowerCase()
+ const canPin=!!model&&model!=="unknown model"&&fixed.length<=518
+ let mode="",clicked=false
  const note=el("small","wa-tier-source")
  const header=el("div","wa-bill-head"),flex=btn("Standard",()=>{
   clicked=true
   const next=mode?"":"half"
-  if(!recorded&&cacheKey){
-   (prefs.tiers??={})[group]=!!next;persist()
+  if(canPin&&cacheKey){
+   (prefs.tiers??={})[fixed]=!!next
+   persist()
+   update(next,"같은 모델 영수증에 고정")
+  }else{
+   try{if(key)localStorage.setItem(key,next||"standard")}catch{}
+   update(next,"이 영수증 직접 선택")
   }
-  try{if(key&&recorded)localStorage.setItem(key,next||"standard")}catch{}
-  update(next,recorded?"이 영수증 직접 선택":"같은 모델 · 등급 미기록분에 적용")
  },"wa-flex")
+ flex.title=canPin?"같은 모델의 모든 영수증에 적용 · 실제 요청 등급은 유지":"이 영수증에만 적용"
  header.append(el("strong","",model),flex);summary.append(header)
  if(date)summary.append(el("small","wa-bill-date",date))
  const row=(label,value)=>{const line=el("div","wa-bill-line");line.append(el("span","",label),el("span","",value));summary.append(line);return line}
@@ -1216,16 +1223,21 @@ function receipt(){
  summary.append(note)
  const saved=key&&(()=>{try{return localStorage.getItem(key)}catch{}})()
  function resolve(result){
-  recorded=!!result&&!result.estimate
+  if(canPin&&Object.hasOwn(prefs.tiers||{},fixed))return update(prefs.tiers[fixed]?"half":"","같은 모델 영수증에 고정")
+  const recorded=!!result&&!result.estimate
   if(recorded&&saved)return update(saved==="half"?"half":"","이 영수증 직접 선택")
   if(!recorded&&Object.hasOwn(prefs.tiers||{},group))return update(prefs.tiers[group]?"half":"","같은 모델 · 등급 미기록분에 적용")
   if(saved)return update(saved==="half"?"half":"","이 영수증 직접 선택")
   update(result?.mode||"",result?.source||"등급 미기록 · 선택 시 같은 모델에 적용")
  }
+ summary.waveSyncTier=()=>{
+  if(canPin&&Object.hasOwn(prefs.tiers||{},fixed))resolve()
+ }
  resolve()
  body.prepend(summary)
  const owner=cacheKey,current=chatKey
- detectTier(id,current,model).then(result=>{
+ if(canPin&&Object.hasOwn(prefs.tiers||{},fixed))flex.disabled=!valid
+ else detectTier(id,current,model).then(result=>{
   if(summary.isConnected&&owner===cacheKey&&current===chatKey&&!clicked)resolve(result)
  }).catch(()=>{}).finally(()=>{flex.disabled=!valid})
  if(pricingOpen){
